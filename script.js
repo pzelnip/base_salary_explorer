@@ -169,6 +169,69 @@ function updateBarLabels() {
 
 window.addEventListener('resize', updateBarLabels);
 
+function minimumSalaryFor(monthlyExpenses, rrspPercent) {
+  if (!Number.isFinite(monthlyExpenses) || monthlyExpenses <= 0) return null;
+
+  for (let salary = MIN_SALARY; salary <= MAX_SALARY; salary += 1000) {
+    if (estimate(salary, rrspPercent).net / 12 >= monthlyExpenses) return salary;
+  }
+  return null;
+}
+
+function setExpenseResult(valueEl, monthlyEl, button, salary, rrspPercent) {
+  if (salary === null) {
+    valueEl.textContent = 'Above $350,000';
+    monthlyEl.textContent = 'No salary in this table covers it.';
+    button.disabled = true;
+    button.removeAttribute('data-salary');
+    return;
+  }
+
+  const monthlyTakeHome = estimate(salary, rrspPercent).net / 12;
+  valueEl.textContent = cad.format(salary);
+  monthlyEl.textContent = `${cad.format(Math.round(monthlyTakeHome))} take-home per month`;
+  button.disabled = false;
+  button.dataset.salary = String(salary);
+}
+
+function renderExpenseView(configuredPercent, rrspEnabled) {
+  const monthly = Number(el('monthlyExpenses').value);
+  const [noRrspButton, withRrspButton] = document.querySelectorAll('.expense-use');
+  const withRrspResult = el('withRrspResult');
+
+  withRrspResult.hidden = !rrspEnabled;
+  document.querySelector('.expense-results').classList.toggle('single', !rrspEnabled);
+  el('withRrspLabel').textContent = `With ${configuredPercent}% RRSP matching`;
+
+  if (!Number.isFinite(monthly) || monthly <= 0) {
+    el('minSalaryNoRrsp').textContent = '—';
+    el('minSalaryWithRrsp').textContent = '—';
+    el('noRrspMonthly').textContent = 'Enter an amount above $0.';
+    el('withRrspMonthly').textContent = 'Enter an amount above $0.';
+    noRrspButton.disabled = true;
+    withRrspButton.disabled = true;
+    el('expenseNote').textContent = 'Enter your monthly expenses to see the minimum salary.';
+    return;
+  }
+
+  const noRrsp = minimumSalaryFor(monthly, 0);
+  setExpenseResult(el('minSalaryNoRrsp'), el('noRrspMonthly'), noRrspButton, noRrsp, 0);
+
+  let note = `Annual spending: ${cad.format(Math.round(monthly * 12))}. Uses the lowest $1,000 salary step whose estimated take-home covers it.`;
+
+  if (rrspEnabled) {
+    const withRrsp = minimumSalaryFor(monthly, configuredPercent);
+    setExpenseResult(el('minSalaryWithRrsp'), el('withRrspMonthly'), withRrspButton, withRrsp, configuredPercent);
+    if (noRrsp !== null && withRrsp !== null && withRrsp > noRrsp) {
+      note += ` Matching adds ${cad.format(withRrsp - noRrsp)} to the salary you need.`;
+    }
+  } else {
+    withRrspButton.disabled = true;
+  }
+
+  el('expenseNote').textContent = note;
+}
+
 function render(grossSalary) {
   currentSalary = clampSalary(grossSalary);
   const rounded = Math.round(currentSalary / 1000) * 1000;
@@ -270,6 +333,8 @@ function render(grossSalary) {
     tr.classList.toggle('selected', Number(tr.dataset.gross) === rounded);
   });
 
+  renderExpenseView(configuredPercent, rrspEnabled);
+
   const rrspStatus = rrspOn
     ? ` ${cad.format(Math.round(result.totalRrsp))} total RRSP contribution including employer match.`
     : '';
@@ -292,6 +357,18 @@ input.addEventListener('change', (event) => {
 
 document.querySelectorAll('.chip').forEach((chip) => {
   chip.addEventListener('click', () => render(Number(chip.dataset.salary)));
+});
+
+el('monthlyExpenses').addEventListener('input', () => render(currentSalary));
+
+document.querySelectorAll('.expense-use').forEach((button) => {
+  button.addEventListener('click', () => {
+    const salary = Number(button.dataset.salary);
+    if (!salary) return;
+    render(salary);
+    document.querySelector('.explorer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    range.focus({ preventScroll: true });
+  });
 });
 
 el('salaryTableBody').addEventListener('click', (event) => {

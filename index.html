@@ -128,6 +128,37 @@
         <p class="sr-only" id="liveStatus" aria-live="polite"></p>
       </section>
 
+      <section class="card expense-card" aria-labelledby="expense-heading">
+        <div class="card-heading">
+          <div>
+            <h2 id="expense-heading">What salary covers my expenses?</h2>
+            <p class="muted">Enter your monthly spending to find the lowest gross salary that covers it.</p>
+          </div>
+          <div class="number-wrap">
+            <label for="monthlyExpenses">My monthly expenses</label>
+            <div class="number-field">
+              <span aria-hidden="true">$</span>
+              <input type="number" id="monthlyExpenses" min="0" step="100" value="5000" inputmode="numeric">
+            </div>
+          </div>
+        </div>
+        <div class="expense-results">
+          <div class="expense-result">
+            <span class="expense-label">No RRSP matching</span>
+            <strong class="expense-value" id="minSalaryNoRrsp">$79,000</strong>
+            <span class="muted" id="noRrspMonthly">$5,054 take-home per month</span>
+            <button type="button" class="expense-use" data-salary="79000">Explore this salary</button>
+          </div>
+          <div class="expense-result" id="withRrspResult" hidden>
+            <span class="expense-label" id="withRrspLabel">With 4% RRSP matching</span>
+            <strong class="expense-value" id="minSalaryWithRrsp">$82,000</strong>
+            <span class="muted" id="withRrspMonthly">$5,038 take-home per month</span>
+            <button type="button" class="expense-use" data-salary="82000">Explore this salary</button>
+          </div>
+        </div>
+        <p class="muted expense-note" id="expenseNote">Annual spending: $60,000. Uses the lowest $1,000 salary step whose estimated take-home covers it.</p>
+      </section>
+
       <details class="card table-card" aria-labelledby="table-heading">
         <summary class="table-summary">
           <h2 id="table-heading">Full 2026 salary table</h2>
