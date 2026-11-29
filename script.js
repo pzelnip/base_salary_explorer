@@ -1,6 +1,10 @@
 // 2026 figures transcribed from BC_2026_Gross_to_Net_Salary_100K_to_220K.pdf
-// ($100K-$220K) and from additional supplied data ($70K-$90K, $230K-$350K).
+// ($100K-$220K) and from additional supplied data ($40K-$60K, $70K-$90K,
+// $230K-$500K).
 const salaryRows = [
+  { gross: 40000, net: 33347 },
+  { gross: 50000, net: 40753 },
+  { gross: 60000, net: 47935 },
   { gross: 70000, net: 54525 },
   { gross: 80000, net: 61332 },
   { gross: 90000, net: 68369 },
@@ -29,7 +33,22 @@ const salaryRows = [
   { gross: 320000, net: 196750 },
   { gross: 330000, net: 201400 },
   { gross: 340000, net: 206050 },
-  { gross: 350000, net: 210700 }
+  { gross: 350000, net: 210700 },
+  { gross: 360000, net: 215524 },
+  { gross: 370000, net: 220174 },
+  { gross: 380000, net: 224824 },
+  { gross: 390000, net: 229474 },
+  { gross: 400000, net: 234124 },
+  { gross: 410000, net: 238774 },
+  { gross: 420000, net: 243424 },
+  { gross: 430000, net: 248074 },
+  { gross: 440000, net: 252724 },
+  { gross: 450000, net: 257374 },
+  { gross: 460000, net: 262024 },
+  { gross: 470000, net: 266674 },
+  { gross: 480000, net: 271324 },
+  { gross: 490000, net: 275974 },
+  { gross: 500000, net: 280624 }
 ];
 
 // Maxed-out 2026 CPP + CPP2 + EI from the source notes.
@@ -180,7 +199,7 @@ function minimumSalaryFor(monthlyExpenses, rrspPercent) {
 
 function setExpenseResult(valueEl, monthlyEl, button, salary, rrspPercent) {
   if (salary === null) {
-    valueEl.textContent = 'Above $350,000';
+    valueEl.textContent = 'Above $500,000';
     monthlyEl.textContent = 'No salary in this table covers it.';
     button.disabled = true;
     button.removeAttribute('data-salary');

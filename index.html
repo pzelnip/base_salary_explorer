@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>2026 B.C. Salary Explorer — Gross to Net</title>
-  <meta name="description" content="Explore estimated take-home pay and deductions for 2026 salaries in British Columbia, from $70,000 to $350,000 CAD.">
+  <meta name="description" content="Explore estimated take-home pay and deductions for 2026 salaries in British Columbia, from $40,000 to $500,000 CAD.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -30,18 +30,19 @@
 
         <div class="controls">
           <label class="sr-only" for="salaryRange">Annual gross salary</label>
-          <input type="range" id="salaryRange" min="70000" max="350000" step="1000" value="120000">
+          <input type="range" id="salaryRange" min="40000" max="500000" step="1000" value="120000">
 
           <div class="number-wrap">
             <label for="salaryInput">Or type an amount</label>
             <div class="number-field">
               <span aria-hidden="true">$</span>
-              <input type="number" id="salaryInput" min="70000" max="350000" step="1000" value="120000" inputmode="numeric">
+              <input type="number" id="salaryInput" min="40000" max="500000" step="1000" value="120000" inputmode="numeric">
             </div>
           </div>
         </div>
 
         <div class="chips" aria-label="Quick salary picks">
+          <button type="button" class="chip" data-salary="50000">$50k</button>
           <button type="button" class="chip" data-salary="70000">$70k</button>
           <button type="button" class="chip" data-salary="100000">$100k</button>
           <button type="button" class="chip" data-salary="130000">$130k</button>
@@ -50,6 +51,7 @@
           <button type="button" class="chip" data-salary="220000">$220k</button>
           <button type="button" class="chip" data-salary="250000">$250k</button>
           <button type="button" class="chip" data-salary="350000">$350k</button>
+          <button type="button" class="chip" data-salary="500000">$500k</button>
         </div>
 
         <div class="rrsp-control" id="rrspControl">
@@ -167,7 +169,7 @@
         <p class="muted table-hint">Source figures exclude RRSP contributions. Select a salary in the first column to explore it above.</p>
         <div class="table-scroll">
           <table>
-            <caption class="sr-only">Estimated 2026 British Columbia gross-to-net salary breakdown for $70,000 to $350,000</caption>
+            <caption class="sr-only">Estimated 2026 British Columbia gross-to-net salary breakdown for $40,000 to $500,000</caption>
             <thead>
               <tr>
                 <th scope="col">Annual gross salary</th>
@@ -186,7 +188,8 @@
         <h2 id="notes-heading">2026 tax &amp; payroll notes</h2>
         <p>Figures include 2026 federal and B.C. income tax brackets, basic personal amounts ($16,452 federal / $13,216 B.C., accounting for the federal basic personal amount phase-out above $181,440), the Canada Employment Amount, and maxed-out 2026 payroll contributions ($4,230.45 CPP + $416.00 CPP2 + $1,123.07 EI = $5,769.52 total). Assumes standard employment income with no RRSP/FHSA deductions, pension matching, or union dues.</p>
         <p class="muted">RRSP matching estimates assume your contribution is deducted from pre-tax pay and your employer matches it dollar-for-dollar. Tax saved is estimated from the marginal deduction rate implied by the figures above; RRSP room limits, contribution deadlines, and payroll-source details are not modelled.</p>
-        <p class="muted">Values between the listed salaries are linearly interpolated from the source figures, so treat them as estimates rather than a paycheque calculation. Sources: <span class="nowrap">BC_2026_Gross_to_Net_Salary_100K_to_220K.pdf</span> for $100K–$220K, plus additional 2026 figures supplied for $70K–$90K and $230K–$350K.</p>
+        <p class="muted">Values between the listed salaries are linearly interpolated from the source figures, so treat them as estimates rather than a paycheque calculation. Sources: <span class="nowrap">BC_2026_Gross_to_Net_Salary_100K_to_220K.pdf</span> for $100K–$220K, plus additional 2026 figures supplied for $40K–$60K, $70K–$90K, and $230K–$500K.</p>
+        <p class="muted">The bar splits deductions using the source notes’ maxed 2026 CPP/EI figure as a fixed amount. At lower salaries actual CPP/EI is smaller and income tax correspondingly higher; total deductions remain as supplied.</p>
       </section>
     </main>
   </div>
