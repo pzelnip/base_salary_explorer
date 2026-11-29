@@ -20,7 +20,7 @@
         <div class="card-heading">
           <div>
             <h2 id="explorer-heading">Gross-to-net explorer</h2>
-            <p class="muted">Standard employment income, no RRSP or other deductions.</p>
+            <p class="muted">Standard employment income. Optionally model an employer RRSP match below.</p>
           </div>
           <div class="salary-readout">
             <span class="readout-label">Annual gross salary</span>
@@ -52,26 +52,47 @@
           <button type="button" class="chip" data-salary="350000">$350k</button>
         </div>
 
+        <div class="rrsp-control" id="rrspControl">
+          <div class="rrsp-top">
+            <label class="switch" for="rrspToggle">
+              <input type="checkbox" id="rrspToggle">
+              <span>Include employer RRSP matching</span>
+            </label>
+            <div class="rrsp-rate">
+              <label for="rrspPercent">Employee contribution (0.5–5%)</label>
+              <input type="range" id="rrspPercent" min="0.5" max="5" step="0.5" value="4" disabled>
+              <output id="rrspPercentOutput" for="rrspPercent">4%</output>
+            </div>
+          </div>
+          <div class="rrsp-details" id="rrspDetails" hidden>
+            <div class="rrsp-detail"><span>Your contribution</span><strong id="rrspEmployee">—</strong></div>
+            <div class="rrsp-detail"><span>Employer match</span><strong id="rrspEmployer">—</strong></div>
+            <div class="rrsp-detail"><span>Total to your RRSP</span><strong id="rrspTotal">—</strong></div>
+            <div class="rrsp-detail"><span>Estimated tax saved</span><strong id="rrspTaxSaved">—</strong></div>
+          </div>
+          <p class="rrsp-note">Your contribution comes out before tax and your employer adds the same amount. The bar shows your contribution as part of gross pay; the employer match is extra.</p>
+        </div>
+
         <div class="stats" id="stats">
           <div class="stat">
-            <span class="stat-label">Annual net pay</span>
+            <span class="stat-label" id="netAnnualLabel">Annual net pay</span>
             <strong class="stat-value" id="netAnnual">$89,243</strong>
-            <span class="stat-note">after all deductions</span>
+            <span class="stat-note" id="netAnnualNote">after all deductions</span>
           </div>
           <div class="stat">
-            <span class="stat-label">Average monthly net</span>
+            <span class="stat-label" id="netMonthlyLabel">Average monthly net</span>
             <strong class="stat-value" id="netMonthly">$7,437</strong>
-            <span class="stat-note">annual net ÷ 12</span>
+            <span class="stat-note" id="netMonthlyNote">annual net ÷ 12</span>
           </div>
           <div class="stat">
             <span class="stat-label">Total deductions</span>
             <strong class="stat-value" id="deductions">$30,757</strong>
-            <span class="stat-note">tax + CPP/EI</span>
+            <span class="stat-note" id="deductionsNote">tax + CPP/EI</span>
           </div>
           <div class="stat">
             <span class="stat-label">Effective deduction rate</span>
             <strong class="stat-value" id="effectiveRate">25.6%</strong>
-            <span class="stat-note">share of gross salary</span>
+            <span class="stat-note" id="rateNote">share of gross salary</span>
           </div>
         </div>
 
@@ -80,13 +101,15 @@
             <h3>Where each gross dollar goes</h3>
             <span class="muted" id="breakdownTotal">$120,000 gross</span>
           </div>
-          <div class="bar" role="img" aria-label="Breakdown of gross salary into take-home pay, income tax, and CPP/EI">
+          <div class="bar" id="breakdownBar" role="img" aria-label="Breakdown of gross salary into take-home pay, income tax, and CPP/EI">
             <div class="bar-segment segment-net" id="barNet"><span class="bar-label" id="barNetPct">74.4%</span></div>
+            <div class="bar-segment segment-rrsp" id="barRRSP"><span class="bar-label" id="barRRSPPct">0.0%</span></div>
             <div class="bar-segment segment-tax" id="barTax"><span class="bar-label" id="barTaxPct">20.8%</span></div>
             <div class="bar-segment segment-payroll" id="barPayroll"><span class="bar-label" id="barPayrollPct">4.8%</span></div>
           </div>
           <ul class="legend">
             <li><span class="swatch swatch-net"></span><span>Take-home pay</span><strong id="legendNet">$89,243</strong><span class="legend-pct" id="legendNetPct">(74.4%)</span></li>
+            <li id="rrspLegendItem" hidden><span class="swatch swatch-rrsp"></span><span>Your RRSP contribution</span><strong id="legendRRSP">—</strong><span class="legend-pct" id="legendRRSPPct">(0.0%)</span></li>
             <li><span class="swatch swatch-tax"></span><span>Income tax</span><strong id="legendTax">$24,987</strong><span class="legend-pct" id="legendTaxPct">(20.8%)</span></li>
             <li><span class="swatch swatch-payroll"></span><span>CPP / EI (maxed)</span><strong>$5,769.52</strong><span class="legend-pct" id="legendPayrollPct">(4.8%)</span></li>
           </ul>
@@ -110,7 +133,7 @@
           <h2 id="table-heading">Full 2026 salary table</h2>
           <span class="toggle-label" aria-hidden="true"></span>
         </summary>
-        <p class="muted table-hint">Select a salary in the first column to explore it above.</p>
+        <p class="muted table-hint">Source figures exclude RRSP contributions. Select a salary in the first column to explore it above.</p>
         <div class="table-scroll">
           <table>
             <caption class="sr-only">Estimated 2026 British Columbia gross-to-net salary breakdown for $70,000 to $350,000</caption>
@@ -131,6 +154,7 @@
       <section class="notes" aria-labelledby="notes-heading">
         <h2 id="notes-heading">2026 tax &amp; payroll notes</h2>
         <p>Figures include 2026 federal and B.C. income tax brackets, basic personal amounts ($16,452 federal / $13,216 B.C., accounting for the federal basic personal amount phase-out above $181,440), the Canada Employment Amount, and maxed-out 2026 payroll contributions ($4,230.45 CPP + $416.00 CPP2 + $1,123.07 EI = $5,769.52 total). Assumes standard employment income with no RRSP/FHSA deductions, pension matching, or union dues.</p>
+        <p class="muted">RRSP matching estimates assume your contribution is deducted from pre-tax pay and your employer matches it dollar-for-dollar. Tax saved is estimated from the marginal deduction rate implied by the figures above; RRSP room limits, contribution deadlines, and payroll-source details are not modelled.</p>
         <p class="muted">Values between the listed salaries are linearly interpolated from the source figures, so treat them as estimates rather than a paycheque calculation. Sources: <span class="nowrap">BC_2026_Gross_to_Net_Salary_100K_to_220K.pdf</span> for $100K–$220K, plus additional 2026 figures supplied for $70K–$90K and $230K–$350K.</p>
       </section>
     </main>

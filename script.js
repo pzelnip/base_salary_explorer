@@ -59,31 +59,62 @@ function clampSalary(value) {
   return Math.min(MAX_SALARY, Math.max(MIN_SALARY, value));
 }
 
-function estimate(grossSalary) {
-  const gross = clampSalary(grossSalary);
+function interpolatedNet(income) {
   let lower = salaryRows[0];
   let upper = salaryRows[1];
 
-  for (let i = 0; i < salaryRows.length - 1; i += 1) {
-    if (gross >= salaryRows[i].gross && gross <= salaryRows[i + 1].gross) {
-      lower = salaryRows[i];
-      upper = salaryRows[i + 1];
-      break;
+  if (income <= MIN_SALARY) {
+    lower = salaryRows[0];
+    upper = salaryRows[1];
+  } else if (income >= MAX_SALARY) {
+    lower = salaryRows[salaryRows.length - 2];
+    upper = salaryRows[salaryRows.length - 1];
+  } else {
+    for (let i = 0; i < salaryRows.length - 1; i += 1) {
+      if (income >= salaryRows[i].gross && income <= salaryRows[i + 1].gross) {
+        lower = salaryRows[i];
+        upper = salaryRows[i + 1];
+        break;
+      }
     }
   }
 
   const fraction = upper.gross === lower.gross
     ? 0
-    : (gross - lower.gross) / (upper.gross - lower.gross);
-  const net = lower.net + fraction * (upper.net - lower.net);
+    : (income - lower.gross) / (upper.gross - lower.gross);
+  return lower.net + fraction * (upper.net - lower.net);
+}
+
+function deductionsAt(income) {
+  return income - interpolatedNet(income);
+}
+
+function estimate(grossSalary, rrspPercent = 0) {
+  const gross = clampSalary(grossSalary);
+  const baseNet = interpolatedNet(gross);
+  const baseDeductions = gross - baseNet;
+  const payroll = MAX_PAYROLL_DEDUCTIONS;
+  const employeeRrsp = gross * (rrspPercent / 100);
+
+  // The RRSP contribution lowers taxable income, so estimate the tax saved
+  // from the same interpolated deductions curve used for the source figures.
+  const taxSaved = employeeRrsp > 0
+    ? deductionsAt(gross) - deductionsAt(gross - employeeRrsp)
+    : 0;
+  const net = baseNet - employeeRrsp + taxSaved;
+  const tax = baseDeductions - payroll - taxSaved;
   const deductions = gross - net;
 
   return {
     gross,
     net,
     deductions,
-    tax: deductions - MAX_PAYROLL_DEDUCTIONS,
-    payroll: MAX_PAYROLL_DEDUCTIONS,
+    tax,
+    payroll,
+    employeeRrsp,
+    employerRrsp: employeeRrsp,
+    totalRrsp: employeeRrsp * 2,
+    taxSaved,
     rate: (deductions / gross) * 100
   };
 }
@@ -127,9 +158,12 @@ function buildTable() {
 }
 
 function updateBarLabels() {
-  ['barNet', 'barTax', 'barPayroll'].forEach((id) => {
-    const label = el(`${id}Pct`);
-    label.hidden = el(id).getBoundingClientRect().width < 46;
+  const barWidth = el('breakdownBar').clientWidth;
+
+  ['barNet', 'barRRSP', 'barTax', 'barPayroll'].forEach((id) => {
+    const segment = el(id);
+    const targetWidth = ((parseFloat(segment.style.width) || 0) / 100) * barWidth;
+    el(`${id}Pct`).hidden = targetWidth < 36;
   });
 }
 
@@ -138,12 +172,35 @@ window.addEventListener('resize', updateBarLabels);
 function render(grossSalary) {
   currentSalary = clampSalary(grossSalary);
   const rounded = Math.round(currentSalary / 1000) * 1000;
-  const result = estimate(rounded);
+  const rrspEnabled = el('rrspToggle').checked;
+  const configuredPercent = Number(el('rrspPercent').value);
+  const rrspPercent = rrspEnabled ? configuredPercent : 0;
+  const result = estimate(rounded, rrspPercent);
+  const rrspOn = rrspPercent > 0;
+
+  el('rrspPercent').disabled = !rrspEnabled;
+  el('rrspPercentOutput').textContent = `${configuredPercent}%`;
+  el('rrspDetails').hidden = !rrspEnabled;
+  document.querySelector('.rrsp-rate').classList.toggle('is-disabled', !rrspEnabled);
+
+  if (rrspEnabled) {
+    el('rrspEmployee').textContent = cad.format(Math.round(result.employeeRrsp));
+    el('rrspEmployer').textContent = cad.format(Math.round(result.employerRrsp));
+    el('rrspTotal').textContent = cad.format(Math.round(result.totalRrsp));
+    el('rrspTaxSaved').textContent = cad.format(Math.round(result.taxSaved));
+  }
 
   range.value = String(rounded);
   input.value = String(rounded);
   el('salaryOutput').textContent = cad.format(rounded);
   el('breakdownTotal').textContent = `${cad.format(rounded)} gross`;
+
+  el('netAnnualLabel').textContent = rrspOn ? 'Annual take-home pay' : 'Annual net pay';
+  el('netAnnualNote').textContent = rrspOn ? 'after tax, CPP/EI and RRSP' : 'after all deductions';
+  el('netMonthlyLabel').textContent = rrspOn ? 'Average monthly take-home' : 'Average monthly net';
+  el('netMonthlyNote').textContent = rrspOn ? 'take-home ÷ 12' : 'annual net ÷ 12';
+  el('deductionsNote').textContent = rrspOn ? 'tax + CPP/EI + RRSP' : 'tax + CPP/EI';
+  el('rateNote').textContent = rrspOn ? 'share incl. RRSP contribution' : 'share of gross salary';
 
   el('netAnnual').textContent = cad.format(Math.round(result.net));
   el('netMonthly').textContent = cad.format(Math.round(result.net / 12));
@@ -151,32 +208,45 @@ function render(grossSalary) {
   el('effectiveRate').textContent = `${result.rate.toFixed(1)}%`;
 
   const netPct = (result.net / rounded) * 100;
+  const rrspPct = (result.employeeRrsp / rounded) * 100;
   const taxPct = (result.tax / rounded) * 100;
   const payrollPct = (result.payroll / rounded) * 100;
   const pct = (value) => `${value.toFixed(1)}%`;
 
   el('barNet').style.width = `${netPct}%`;
+  el('barRRSP').style.width = `${rrspPct}%`;
   el('barTax').style.width = `${taxPct}%`;
   el('barPayroll').style.width = `${payrollPct}%`;
   el('barNetPct').textContent = pct(netPct);
+  el('barRRSPPct').textContent = pct(rrspPct);
   el('barTaxPct').textContent = pct(taxPct);
   el('barPayrollPct').textContent = pct(payrollPct);
   el('barNet').title = `${cad.format(Math.round(result.net))} take-home pay (${pct(netPct)})`;
+  el('barRRSP').title = `${cad.format(Math.round(result.employeeRrsp))} RRSP contribution (${pct(rrspPct)})`;
   el('barTax').title = `${cadCents.format(result.tax)} income tax (${pct(taxPct)})`;
   el('barPayroll').title = `${cadCents.format(result.payroll)} CPP/EI (${pct(payrollPct)})`;
+  el('breakdownBar').setAttribute(
+    'aria-label',
+    rrspOn
+      ? 'Breakdown of gross salary into take-home pay, your RRSP contribution, income tax, and CPP/EI'
+      : 'Breakdown of gross salary into take-home pay, income tax, and CPP/EI'
+  );
 
   el('legendNet').textContent = cad.format(Math.round(result.net));
+  el('legendRRSP').textContent = cad.format(Math.round(result.employeeRrsp));
   el('legendTax').textContent = cadCents.format(result.tax);
   el('legendNetPct').textContent = `(${pct(netPct)})`;
+  el('legendRRSPPct').textContent = `(${pct(rrspPct)})`;
   el('legendTaxPct').textContent = `(${pct(taxPct)})`;
   el('legendPayrollPct').textContent = `(${pct(payrollPct)})`;
+  el('rrspLegendItem').hidden = !rrspOn;
   updateBarLabels();
 
   if (rounded >= MAX_SALARY) {
     el('nextRaise').textContent = 'This is the top salary in the 2026 table, so there is no next step to compare.';
   } else {
     const nextGross = Math.min(rounded + 10000, MAX_SALARY);
-    const extraNet = estimate(nextGross).net - result.net;
+    const extraNet = estimate(nextGross, rrspPercent).net - result.net;
     const extraGross = nextGross - rounded;
     const keptCents = Math.round((extraNet / extraGross) * 100);
     el('nextRaise').textContent = `A raise to ${cad.format(nextGross)} would add about ${cad.format(Math.round(extraNet))} of annual take-home pay — roughly ${keptCents}¢ of each extra dollar.`;
@@ -186,7 +256,7 @@ function render(grossSalary) {
     el('baselineCompare').textContent = 'This is the $100,000 reference point used for comparisons.';
   } else {
     const grossDifference = rounded - REFERENCE_SALARY;
-    const netDifference = result.net - estimate(REFERENCE_SALARY).net;
+    const netDifference = result.net - estimate(REFERENCE_SALARY, rrspPercent).net;
     const grossWord = grossDifference >= 0 ? 'more' : 'less';
     const netWord = netDifference >= 0 ? 'more' : 'less';
     el('baselineCompare').textContent = `That is ${cad.format(Math.abs(grossDifference))} ${grossWord} gross, with about ${cad.format(Math.round(Math.abs(netDifference)))} ${netWord} annual take-home pay.`;
@@ -200,10 +270,16 @@ function render(grossSalary) {
     tr.classList.toggle('selected', Number(tr.dataset.gross) === rounded);
   });
 
-  el('liveStatus').textContent = `${cad.format(rounded)} gross. ${cad.format(Math.round(result.net))} annual net pay. ${cad.format(Math.round(result.deductions))} in deductions.`;
+  const rrspStatus = rrspOn
+    ? ` ${cad.format(Math.round(result.totalRrsp))} total RRSP contribution including employer match.`
+    : '';
+  el('liveStatus').textContent = `${cad.format(rounded)} gross. ${cad.format(Math.round(result.net))} annual take-home pay. ${cad.format(Math.round(result.deductions))} in deductions.${rrspStatus}`;
 }
 
 range.addEventListener('input', (event) => render(Number(event.target.value)));
+
+el('rrspToggle').addEventListener('change', () => render(currentSalary));
+el('rrspPercent').addEventListener('input', () => render(currentSalary));
 
 input.addEventListener('change', (event) => {
   const typed = Number(event.target.value);
