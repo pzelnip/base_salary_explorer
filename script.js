@@ -1,61 +1,118 @@
-// 2026 figures transcribed from BC_2026_Gross_to_Net_Salary_100K_to_220K.pdf
-// ($100K-$220K) and from additional supplied data ($40K-$60K, $70K-$90K,
-// $230K-$500K).
-const salaryRows = [
-  { gross: 40000, net: 33347 },
-  { gross: 50000, net: 40753 },
-  { gross: 60000, net: 47935 },
-  { gross: 70000, net: 54525 },
-  { gross: 80000, net: 61332 },
-  { gross: 90000, net: 68369 },
-  { gross: 100000, net: 75549 },
-  { gross: 110000, net: 82501 },
-  { gross: 120000, net: 89243 },
-  { gross: 130000, net: 95414 },
-  { gross: 140000, net: 101585 },
-  { gross: 150000, net: 107552 },
-  { gross: 160000, net: 113482 },
-  { gross: 170000, net: 119412 },
-  { gross: 180000, net: 125342 },
-  { gross: 190000, net: 131027 },
-  { gross: 200000, net: 136449 },
-  { gross: 210000, net: 141839 },
-  { gross: 220000, net: 147230 },
-  { gross: 230000, net: 152446 },
-  { gross: 240000, net: 157836 },
-  { gross: 250000, net: 163227 },
-  { gross: 260000, net: 168603 },
-  { gross: 270000, net: 173500 },
-  { gross: 280000, net: 178150 },
-  { gross: 290000, net: 182800 },
-  { gross: 300000, net: 187450 },
-  { gross: 310000, net: 192100 },
-  { gross: 320000, net: 196750 },
-  { gross: 330000, net: 201400 },
-  { gross: 340000, net: 206050 },
-  { gross: 350000, net: 210700 },
-  { gross: 360000, net: 215524 },
-  { gross: 370000, net: 220174 },
-  { gross: 380000, net: 224824 },
-  { gross: 390000, net: 229474 },
-  { gross: 400000, net: 234124 },
-  { gross: 410000, net: 238774 },
-  { gross: 420000, net: 243424 },
-  { gross: 430000, net: 248074 },
-  { gross: 440000, net: 252724 },
-  { gross: 450000, net: 257374 },
-  { gross: 460000, net: 262024 },
-  { gross: 470000, net: 266674 },
-  { gross: 480000, net: 271324 },
-  { gross: 490000, net: 275974 },
-  { gross: 500000, net: 280624 }
-];
+// 2026 figures: BC from BC_2026_Gross_to_Net_Salary_100K_to_220K.pdf ($100K-$220K)
+// plus supplied data ($40K-$60K, $70K-$90K, $230K-$500K); AB from supplied data.
+const salaryRowsByProvince = {
+  BC: [
+    { gross: 40000, net: 33347 },
+    { gross: 50000, net: 40753 },
+    { gross: 60000, net: 47935 },
+    { gross: 70000, net: 54525 },
+    { gross: 80000, net: 61332 },
+    { gross: 90000, net: 68369 },
+    { gross: 100000, net: 75549 },
+    { gross: 110000, net: 82501 },
+    { gross: 120000, net: 89243 },
+    { gross: 130000, net: 95414 },
+    { gross: 140000, net: 101585 },
+    { gross: 150000, net: 107552 },
+    { gross: 160000, net: 113482 },
+    { gross: 170000, net: 119412 },
+    { gross: 180000, net: 125342 },
+    { gross: 190000, net: 131027 },
+    { gross: 200000, net: 136449 },
+    { gross: 210000, net: 141839 },
+    { gross: 220000, net: 147230 },
+    { gross: 230000, net: 152446 },
+    { gross: 240000, net: 157836 },
+    { gross: 250000, net: 163227 },
+    { gross: 260000, net: 168603 },
+    { gross: 270000, net: 173500 },
+    { gross: 280000, net: 178150 },
+    { gross: 290000, net: 182800 },
+    { gross: 300000, net: 187450 },
+    { gross: 310000, net: 192100 },
+    { gross: 320000, net: 196750 },
+    { gross: 330000, net: 201400 },
+    { gross: 340000, net: 206050 },
+    { gross: 350000, net: 210700 },
+    { gross: 360000, net: 215524 },
+    { gross: 370000, net: 220174 },
+    { gross: 380000, net: 224824 },
+    { gross: 390000, net: 229474 },
+    { gross: 400000, net: 234124 },
+    { gross: 410000, net: 238774 },
+    { gross: 420000, net: 243424 },
+    { gross: 430000, net: 248074 },
+    { gross: 440000, net: 252724 },
+    { gross: 450000, net: 257374 },
+    { gross: 460000, net: 262024 },
+    { gross: 470000, net: 266674 },
+    { gross: 480000, net: 271324 },
+    { gross: 490000, net: 275974 },
+    { gross: 500000, net: 280624 }
+  ],
+  AB: [
+    { gross: 40000, net: 33332, monthly: 2778 },
+    { gross: 50000, net: 40541, monthly: 3378 },
+    { gross: 60000, net: 47691, monthly: 3974 },
+    { gross: 70000, net: 54107, monthly: 4509 },
+    { gross: 80000, net: 60698, monthly: 5058 },
+    { gross: 90000, net: 67509, monthly: 5626 },
+    { gross: 100000, net: 74459, monthly: 6205 },
+    { gross: 110000, net: 81409, monthly: 6784 },
+    { gross: 120000, net: 88258, monthly: 7355 },
+    { gross: 130000, net: 94658, monthly: 7888 },
+    { gross: 140000, net: 101058, monthly: 8421 },
+    { gross: 150000, net: 107458, monthly: 8955 },
+    { gross: 160000, net: 113766, monthly: 9480 },
+    { gross: 170000, net: 119966, monthly: 9997 },
+    { gross: 180000, net: 126166, monthly: 10514 },
+    { gross: 190000, net: 132083, monthly: 11007 },
+    { gross: 200000, net: 137854, monthly: 11488 },
+    { gross: 210000, net: 143624, monthly: 11969 },
+    { gross: 220000, net: 149395, monthly: 12450 },
+    { gross: 230000, net: 155165, monthly: 12930 },
+    { gross: 240000, net: 160936, monthly: 13411 },
+    { gross: 250000, net: 166686, monthly: 13890 },
+    { gross: 260000, net: 172342, monthly: 14362 },
+    { gross: 270000, net: 177642, monthly: 14803 },
+    { gross: 280000, net: 182942, monthly: 15245 },
+    { gross: 290000, net: 188242, monthly: 15687 },
+    { gross: 300000, net: 193542, monthly: 16128 },
+    { gross: 310000, net: 198842, monthly: 16570 },
+    { gross: 320000, net: 204142, monthly: 17012 },
+    { gross: 330000, net: 209442, monthly: 17453 },
+    { gross: 340000, net: 214742, monthly: 17895 },
+    { gross: 350000, net: 220042, monthly: 18337 },
+    { gross: 360000, net: 225342, monthly: 18778 },
+    { gross: 370000, net: 230642, monthly: 19220 },
+    { gross: 380000, net: 235855, monthly: 19655 },
+    { gross: 390000, net: 241055, monthly: 20088 },
+    { gross: 400000, net: 246255, monthly: 20521 },
+    { gross: 410000, net: 251455, monthly: 20955 },
+    { gross: 420000, net: 256655, monthly: 21388 },
+    { gross: 430000, net: 261855, monthly: 21821 },
+    { gross: 440000, net: 267055, monthly: 22255 },
+    { gross: 450000, net: 272255, monthly: 22688 },
+    { gross: 460000, net: 277455, monthly: 23121 },
+    { gross: 470000, net: 282655, monthly: 23555 },
+    { gross: 480000, net: 287855, monthly: 23988 },
+    { gross: 490000, net: 293055, monthly: 24421 },
+    { gross: 500000, net: 298255, monthly: 24855 }
+  ]
+};
 
-// Maxed-out 2026 CPP + CPP2 + EI from the source notes.
-const MAX_PAYROLL_DEDUCTIONS = 5769.52;
-const MIN_SALARY = salaryRows[0].gross;
-const MAX_SALARY = salaryRows[salaryRows.length - 1].gross;
+const provinceNames = { BC: 'British Columbia', AB: 'Alberta' };
+let province = 'BC';
+let salaryRows = salaryRowsByProvince[province];
+
+// Both datasets cover the same salary range.
+const MIN_SALARY = 40000;
+const MAX_SALARY = 500000;
 const REFERENCE_SALARY = 100000;
+
+// Maxed-out 2026 CPP + CPP2 + EI from the source notes, used as a fixed
+// bar split for both provinces.
+const MAX_PAYROLL_DEDUCTIONS = 5769.52;
 
 const cad = new Intl.NumberFormat('en-CA', {
   style: 'currency',
@@ -108,6 +165,11 @@ function deductionsAt(income) {
   return income - interpolatedNet(income);
 }
 
+function monthlyNetAt(gross, net) {
+  const row = salaryRows.find((item) => item.gross === gross && item.monthly !== undefined);
+  return row ? row.monthly : Math.round(net / 12);
+}
+
 function estimate(grossSalary, rrspPercent = 0) {
   const gross = clampSalary(grossSalary);
   const baseNet = interpolatedNet(gross);
@@ -140,6 +202,7 @@ function estimate(grossSalary, rrspPercent = 0) {
 
 function buildTable() {
   const body = el('salaryTableBody');
+  body.replaceChildren();
 
   salaryRows.forEach((row) => {
     const details = estimate(row.gross);
@@ -157,7 +220,7 @@ function buildTable() {
     const values = [
       grossCell,
       cad.format(Math.round(details.net)),
-      cad.format(Math.round(details.net / 12)),
+      cad.format(monthlyNetAt(row.gross, details.net)),
       cad.format(Math.round(details.deductions)),
       `${details.rate.toFixed(1)}%`
     ];
@@ -206,9 +269,10 @@ function setExpenseResult(valueEl, monthlyEl, button, salary, rrspPercent) {
     return;
   }
 
-  const monthlyTakeHome = estimate(salary, rrspPercent).net / 12;
+  const details = estimate(salary, rrspPercent);
+  const monthlyTakeHome = monthlyNetAt(salary, details.net);
   valueEl.textContent = cad.format(salary);
-  monthlyEl.textContent = `${cad.format(Math.round(monthlyTakeHome))} take-home per month`;
+  monthlyEl.textContent = `${cad.format(monthlyTakeHome)} take-home per month`;
   button.disabled = false;
   button.dataset.salary = String(salary);
 }
@@ -285,7 +349,7 @@ function render(grossSalary) {
   el('rateNote').textContent = rrspOn ? 'share incl. RRSP contribution' : 'share of gross salary';
 
   el('netAnnual').textContent = cad.format(Math.round(result.net));
-  el('netMonthly').textContent = cad.format(Math.round(result.net / 12));
+  el('netMonthly').textContent = cad.format(monthlyNetAt(rounded, result.net));
   el('deductions').textContent = cad.format(Math.round(result.deductions));
   el('effectiveRate').textContent = `${result.rate.toFixed(1)}%`;
 
@@ -360,6 +424,30 @@ function render(grossSalary) {
   el('liveStatus').textContent = `${cad.format(rounded)} gross. ${cad.format(Math.round(result.net))} annual take-home pay. ${cad.format(Math.round(result.deductions))} in deductions.${rrspStatus}`;
 }
 
+function setProvince(code) {
+  if (!salaryRowsByProvince[code]) return;
+
+  province = code;
+  salaryRows = salaryRowsByProvince[code];
+
+  document.querySelectorAll('.province-button').forEach((button) => {
+    const active = button.dataset.province === code;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+
+  el('heroEyebrow').textContent = `${provinceNames[code]} · 2026 · CAD`;
+  el('table-heading').textContent = `Full 2026 ${code} salary table`;
+  el('bcTaxNotes').hidden = code !== 'BC';
+  el('abTaxNotes').hidden = code !== 'AB';
+  el('bcSources').hidden = code !== 'BC';
+  el('abSources').hidden = code !== 'AB';
+  document.title = `2026 ${provinceNames[code]} Salary Explorer — Gross to Net`;
+
+  buildTable();
+  render(currentSalary);
+}
+
 range.addEventListener('input', (event) => render(Number(event.target.value)));
 
 el('rrspToggle').addEventListener('change', () => render(currentSalary));
@@ -372,6 +460,10 @@ input.addEventListener('change', (event) => {
     return;
   }
   render(clampSalary(typed));
+});
+
+document.querySelectorAll('.province-button').forEach((button) => {
+  button.addEventListener('click', () => setProvince(button.dataset.province));
 });
 
 document.querySelectorAll('.chip').forEach((chip) => {
@@ -398,5 +490,4 @@ el('salaryTableBody').addEventListener('click', (event) => {
   range.focus({ preventScroll: true });
 });
 
-buildTable();
-render(currentSalary);
+setProvince(province);

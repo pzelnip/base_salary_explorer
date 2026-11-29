@@ -3,14 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>2026 B.C. Salary Explorer — Gross to Net</title>
-  <meta name="description" content="Explore estimated take-home pay and deductions for 2026 salaries in British Columbia, from $40,000 to $500,000 CAD.">
+  <title>2026 Salary Explorer — BC &amp; AB</title>
+  <meta name="description" content="Explore estimated take-home pay and deductions for 2026 salaries in British Columbia or Alberta, from $40,000 to $500,000 CAD.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="page">
     <header class="hero">
-      <p class="eyebrow">British Columbia · 2026 · CAD</p>
+      <div class="hero-top">
+        <p class="eyebrow" id="heroEyebrow">British Columbia · 2026 · CAD</p>
+        <div class="province-switch" role="group" aria-label="Province">
+          <button type="button" class="province-button active" data-province="BC" aria-pressed="true">British Columbia</button>
+          <button type="button" class="province-button" data-province="AB" aria-pressed="false">Alberta</button>
+        </div>
+      </div>
       <h1>What could my next salary take home?</h1>
       <p class="lede">Move the slider to explore estimated annual and monthly take-home pay, and see how much of each dollar disappears to tax and payroll deductions.</p>
     </header>
@@ -186,9 +192,11 @@
 
       <section class="notes" aria-labelledby="notes-heading">
         <h2 id="notes-heading">2026 tax &amp; payroll notes</h2>
-        <p>Figures include 2026 federal and B.C. income tax brackets, basic personal amounts ($16,452 federal / $13,216 B.C., accounting for the federal basic personal amount phase-out above $181,440), the Canada Employment Amount, and maxed-out 2026 payroll contributions ($4,230.45 CPP + $416.00 CPP2 + $1,123.07 EI = $5,769.52 total). Assumes standard employment income with no RRSP/FHSA deductions, pension matching, or union dues.</p>
+        <p id="bcTaxNotes">Figures include 2026 federal and B.C. income tax brackets, basic personal amounts ($16,452 federal / $13,216 B.C., accounting for the federal basic personal amount phase-out above $181,440), the Canada Employment Amount, and maxed-out 2026 payroll contributions ($4,230.45 CPP + $416.00 CPP2 + $1,123.07 EI = $5,769.52 total). Assumes standard employment income with no RRSP/FHSA deductions, pension matching, or union dues.</p>
+        <p id="abTaxNotes" hidden>Figures reflect 2026 federal and Alberta income tax brackets, the federal basic personal amount and its phase-out, the Canada Employment Amount, and 2026 CPP/EI contributions. Assumes standard employment income with no RRSP/FHSA deductions, pension matching, or union dues.</p>
         <p class="muted">RRSP matching estimates assume your contribution is deducted from pre-tax pay and your employer matches it dollar-for-dollar. Tax saved is estimated from the marginal deduction rate implied by the figures above; RRSP room limits, contribution deadlines, and payroll-source details are not modelled.</p>
-        <p class="muted">Values between the listed salaries are linearly interpolated from the source figures, so treat them as estimates rather than a paycheque calculation. Sources: <span class="nowrap">BC_2026_Gross_to_Net_Salary_100K_to_220K.pdf</span> for $100K–$220K, plus additional 2026 figures supplied for $40K–$60K, $70K–$90K, and $230K–$500K.</p>
+        <p class="muted" id="bcSources">Values between the listed salaries are linearly interpolated from the source figures, so treat them as estimates rather than a paycheque calculation. Sources: <span class="nowrap">BC_2026_Gross_to_Net_Salary_100K_to_220K.pdf</span> for $100K–$220K, plus additional 2026 figures supplied for $40K–$60K, $70K–$90K, and $230K–$500K.</p>
+        <p class="muted" id="abSources" hidden>Values between the listed salaries are linearly interpolated from the supplied 2026 Alberta figures for $40K–$500K, so treat them as estimates rather than a paycheque calculation.</p>
         <p class="muted">The bar splits deductions using the source notes’ maxed 2026 CPP/EI figure as a fixed amount. At lower salaries actual CPP/EI is smaller and income tax correspondingly higher; total deductions remain as supplied.</p>
       </section>
     </main>
