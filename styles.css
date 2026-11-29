@@ -6,9 +6,9 @@
   --canvas: #f4f7fb;
   --accent: #0f6f66;
   --accent-soft: #e6f4f1;
-  --net: #2f9e8f;
+  --net: #16796c;
   --tax: #f0a44c;
-  --payroll: #9b8bd6;
+  --payroll: #7c6ac4;
   --shadow: 0 12px 36px rgba(23, 32, 43, 0.08);
   --radius: 16px;
 }
@@ -223,16 +223,36 @@ input[type="range"] {
 
 .bar {
   display: flex;
-  height: 30px;
+  height: 36px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--line);
 }
 
-.bar-segment { height: 100%; transition: width 180ms ease; }
+.bar-segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  transition: width 180ms ease;
+}
+
 .segment-net { background: var(--net); }
 .segment-tax { background: var(--tax); }
 .segment-payroll { background: var(--payroll); }
+
+.bar-label {
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.segment-tax .bar-label { color: #3a270d; }
+.bar-label[hidden] { display: none; }
 
 .legend {
   display: flex;
@@ -251,6 +271,11 @@ input[type="range"] {
 }
 
 .legend strong { font-variant-numeric: tabular-nums; }
+
+.legend-pct {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 
 .swatch {
   width: 12px;
@@ -288,7 +313,54 @@ input[type="range"] {
 
 .insight p { margin: 0; font-size: 0.95rem; }
 
-.table-scroll { overflow-x: auto; }
+.table-card { padding: 0; }
+
+.table-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 28px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.table-summary::-webkit-details-marker { display: none; }
+.table-summary h2 { margin: 0; }
+
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.toggle-label::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.toggle-label::after { content: "Show table"; }
+
+.table-card[open] .toggle-label::before { content: "\2212"; }
+.table-card[open] .toggle-label::after { content: "Hide table"; }
+
+.table-hint { margin: -8px 28px 16px; }
+
+.table-scroll {
+  overflow-x: auto;
+  padding: 0 28px 28px;
+}
 
 table {
   width: 100%;

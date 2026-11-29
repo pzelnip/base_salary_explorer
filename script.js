@@ -1,6 +1,9 @@
 // 2026 figures transcribed from BC_2026_Gross_to_Net_Salary_100K_to_220K.pdf
-// ($100K-$220K) and from additional supplied data ($230K-$350K).
+// ($100K-$220K) and from additional supplied data ($70K-$90K, $230K-$350K).
 const salaryRows = [
+  { gross: 70000, net: 54525 },
+  { gross: 80000, net: 61332 },
+  { gross: 90000, net: 68369 },
   { gross: 100000, net: 75549 },
   { gross: 110000, net: 82501 },
   { gross: 120000, net: 89243 },
@@ -33,6 +36,7 @@ const salaryRows = [
 const MAX_PAYROLL_DEDUCTIONS = 5769.52;
 const MIN_SALARY = salaryRows[0].gross;
 const MAX_SALARY = salaryRows[salaryRows.length - 1].gross;
+const REFERENCE_SALARY = 100000;
 
 const cad = new Intl.NumberFormat('en-CA', {
   style: 'currency',
@@ -122,6 +126,15 @@ function buildTable() {
   });
 }
 
+function updateBarLabels() {
+  ['barNet', 'barTax', 'barPayroll'].forEach((id) => {
+    const label = el(`${id}Pct`);
+    label.hidden = el(id).getBoundingClientRect().width < 46;
+  });
+}
+
+window.addEventListener('resize', updateBarLabels);
+
 function render(grossSalary) {
   currentSalary = clampSalary(grossSalary);
   const rounded = Math.round(currentSalary / 1000) * 1000;
@@ -137,11 +150,27 @@ function render(grossSalary) {
   el('deductions').textContent = cad.format(Math.round(result.deductions));
   el('effectiveRate').textContent = `${result.rate.toFixed(1)}%`;
 
-  el('barNet').style.width = `${(result.net / rounded) * 100}%`;
-  el('barTax').style.width = `${(result.tax / rounded) * 100}%`;
-  el('barPayroll').style.width = `${(result.payroll / rounded) * 100}%`;
+  const netPct = (result.net / rounded) * 100;
+  const taxPct = (result.tax / rounded) * 100;
+  const payrollPct = (result.payroll / rounded) * 100;
+  const pct = (value) => `${value.toFixed(1)}%`;
+
+  el('barNet').style.width = `${netPct}%`;
+  el('barTax').style.width = `${taxPct}%`;
+  el('barPayroll').style.width = `${payrollPct}%`;
+  el('barNetPct').textContent = pct(netPct);
+  el('barTaxPct').textContent = pct(taxPct);
+  el('barPayrollPct').textContent = pct(payrollPct);
+  el('barNet').title = `${cad.format(Math.round(result.net))} take-home pay (${pct(netPct)})`;
+  el('barTax').title = `${cadCents.format(result.tax)} income tax (${pct(taxPct)})`;
+  el('barPayroll').title = `${cadCents.format(result.payroll)} CPP/EI (${pct(payrollPct)})`;
+
   el('legendNet').textContent = cad.format(Math.round(result.net));
   el('legendTax').textContent = cadCents.format(result.tax);
+  el('legendNetPct').textContent = `(${pct(netPct)})`;
+  el('legendTaxPct').textContent = `(${pct(taxPct)})`;
+  el('legendPayrollPct').textContent = `(${pct(payrollPct)})`;
+  updateBarLabels();
 
   if (rounded >= MAX_SALARY) {
     el('nextRaise').textContent = 'This is the top salary in the 2026 table, so there is no next step to compare.';
@@ -153,11 +182,14 @@ function render(grossSalary) {
     el('nextRaise').textContent = `A raise to ${cad.format(nextGross)} would add about ${cad.format(Math.round(extraNet))} of annual take-home pay — roughly ${keptCents}¢ of each extra dollar.`;
   }
 
-  if (rounded === MIN_SALARY) {
-    el('baselineCompare').textContent = 'This is the starting point used for comparisons in this table.';
+  if (rounded === REFERENCE_SALARY) {
+    el('baselineCompare').textContent = 'This is the $100,000 reference point used for comparisons.';
   } else {
-    const extraNet = result.net - estimate(MIN_SALARY).net;
-    el('baselineCompare').textContent = `That is ${cad.format(rounded - MIN_SALARY)} more gross, adding about ${cad.format(Math.round(extraNet))} to annual take-home pay.`;
+    const grossDifference = rounded - REFERENCE_SALARY;
+    const netDifference = result.net - estimate(REFERENCE_SALARY).net;
+    const grossWord = grossDifference >= 0 ? 'more' : 'less';
+    const netWord = netDifference >= 0 ? 'more' : 'less';
+    el('baselineCompare').textContent = `That is ${cad.format(Math.abs(grossDifference))} ${grossWord} gross, with about ${cad.format(Math.round(Math.abs(netDifference)))} ${netWord} annual take-home pay.`;
   }
 
   document.querySelectorAll('.chip').forEach((chip) => {
