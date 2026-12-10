@@ -8,6 +8,12 @@ expectations in British Columbia and Alberta, from $40,000 to $500,000 CAD.
 Open `index.html` in a browser. There is no build step, install, or local server
 required.
 
+## Deployment
+
+Every push to `main` deploys the site to GitHub Pages via
+`.github/workflows/deploy-pages.yml`, published at
+<https://pzelnip.github.io/base_salary_explorer/>.
+
 ## Features
 
 - Switch between **British Columbia** and **Alberta** figures.
