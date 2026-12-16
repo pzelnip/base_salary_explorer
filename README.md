@@ -20,8 +20,9 @@ Every push to `main` deploys the site to GitHub Pages via
 - Explore a salary with the slider, a typed amount, or quick-pick buttons.
 - See annual net pay, average monthly net pay, total deductions, effective
   deduction rate, and a visual breakdown of each gross dollar.
-- Optionally model employer RRSP matching (0.5–10%) and see the resulting
-  contribution, match, and estimated tax saved.
+- Optionally model employer RRSP matching (0.5–10% contribution, matched at
+  20–100%, e.g. "50% of the first 6%") and see the resulting contribution,
+  match, and estimated tax saved.
 - Enter monthly expenses to find the lowest $1,000 salary step whose estimated
   take-home covers them, with and without RRSP matching.
 - Open the collapsed salary table to browse all source figures and click a row

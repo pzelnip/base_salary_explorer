@@ -89,10 +89,17 @@
               <input type="checkbox" id="rrspToggle">
               <span>Include employer RRSP matching</span>
             </label>
-            <div class="rrsp-rate">
-              <label for="rrspPercent">Employee contribution (0.5–10%)</label>
-              <input type="range" id="rrspPercent" min="0.5" max="10" step="0.5" value="4" disabled>
-              <output id="rrspPercentOutput" for="rrspPercent">4%</output>
+            <div class="rrsp-rates">
+              <div class="rrsp-rate">
+                <label for="rrspPercent">Employee contribution (0.5–10%)</label>
+                <input type="range" id="rrspPercent" min="0.5" max="10" step="0.5" value="4" disabled>
+                <output id="rrspPercentOutput" for="rrspPercent">4%</output>
+              </div>
+              <div class="rrsp-rate">
+                <label for="rrspMatchRate">Employer match rate (20–100%)</label>
+                <input type="range" id="rrspMatchRate" min="20" max="100" step="5" value="100" disabled>
+                <output id="rrspMatchRateOutput" for="rrspMatchRate">100%</output>
+              </div>
             </div>
           </div>
           <div class="rrsp-details" id="rrspDetails" hidden>
@@ -101,7 +108,7 @@
             <div class="rrsp-detail"><span>Total to your RRSP</span><strong id="rrspTotal">—</strong></div>
             <div class="rrsp-detail"><span>Estimated tax saved</span><strong id="rrspTaxSaved">—</strong></div>
           </div>
-          <p class="rrsp-note">Your contribution comes out before tax and your employer adds the same amount. The bar shows your contribution as part of gross pay; the employer match is extra.</p>
+          <p class="rrsp-note" id="rrspNote">Your contribution comes out before tax and your employer adds the same amount. The bar shows your contribution as part of gross pay; the employer match is extra.</p>
         </div>
 
         <div class="breakdown">

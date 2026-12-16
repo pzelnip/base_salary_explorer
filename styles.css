@@ -244,10 +244,15 @@ input[type="range"] {
   cursor: pointer;
 }
 
-.rrsp-rate {
-  display: flex;
+.rrsp-rates {
+  display: grid;
+  grid-template-columns: auto auto auto;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
+}
+
+.rrsp-rate {
+  display: contents;
 }
 
 .rrsp-rate label {
@@ -263,7 +268,7 @@ input[type="range"] {
   font-variant-numeric: tabular-nums;
 }
 
-.rrsp-rate.is-disabled { opacity: 0.5; }
+.rrsp-rates.is-disabled { opacity: 0.5; }
 
 .rrsp-details {
   display: grid;
@@ -618,6 +623,8 @@ tbody tr.selected { background: var(--accent-soft); }
   .stats, .insights, .rrsp-details, .expense-results { grid-template-columns: 1fr; }
   .salary-readout { text-align: left; }
   .rrsp-rate input[type="range"] { width: 140px; }
+  .rrsp-rates { grid-template-columns: 1fr auto; }
+  .rrsp-rate label { grid-column: 1 / -1; }
 }
 
 @media print {

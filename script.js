@@ -170,7 +170,7 @@ function monthlyNetAt(gross, net) {
   return row ? row.monthly : Math.round(net / 12);
 }
 
-function estimate(grossSalary, rrspPercent = 0) {
+function estimate(grossSalary, rrspPercent = 0, matchRate = 100) {
   const gross = clampSalary(grossSalary);
   const baseNet = interpolatedNet(gross);
   const baseDeductions = gross - baseNet;
@@ -182,6 +182,7 @@ function estimate(grossSalary, rrspPercent = 0) {
   const taxSaved = employeeRrsp > 0
     ? deductionsAt(gross) - deductionsAt(gross - employeeRrsp)
     : 0;
+  const employerRrsp = employeeRrsp * (matchRate / 100);
   const net = baseNet - employeeRrsp + taxSaved;
   const tax = baseDeductions - payroll - taxSaved;
   const deductions = gross - net;
@@ -193,8 +194,8 @@ function estimate(grossSalary, rrspPercent = 0) {
     tax,
     payroll,
     employeeRrsp,
-    employerRrsp: employeeRrsp,
-    totalRrsp: employeeRrsp * 2,
+    employerRrsp,
+    totalRrsp: employeeRrsp + employerRrsp,
     taxSaved,
     rate: (deductions / gross) * 100
   };
@@ -321,13 +322,19 @@ function render(grossSalary) {
   const rrspEnabled = el('rrspToggle').checked;
   const configuredPercent = Number(el('rrspPercent').value);
   const rrspPercent = rrspEnabled ? configuredPercent : 0;
-  const result = estimate(rounded, rrspPercent);
+  const matchRate = Number(el('rrspMatchRate').value);
+  const result = estimate(rounded, rrspPercent, matchRate);
   const rrspOn = rrspPercent > 0;
 
   el('rrspPercent').disabled = !rrspEnabled;
+  el('rrspMatchRate').disabled = !rrspEnabled;
   el('rrspPercentOutput').textContent = `${configuredPercent}%`;
+  el('rrspMatchRateOutput').textContent = `${matchRate}%`;
   el('rrspDetails').hidden = !rrspEnabled;
-  document.querySelector('.rrsp-rate').classList.toggle('is-disabled', !rrspEnabled);
+  document.querySelector('.rrsp-rates').classList.toggle('is-disabled', !rrspEnabled);
+  el('rrspNote').textContent = `Your contribution comes out before tax and your employer adds ${
+    matchRate === 100 ? 'the same amount' : `${matchRate}% of it`
+  }. The bar shows your contribution as part of gross pay; the employer match is extra.`;
 
   if (rrspEnabled) {
     el('rrspEmployee').textContent = cad.format(Math.round(result.employeeRrsp));
@@ -452,6 +459,7 @@ range.addEventListener('input', (event) => render(Number(event.target.value)));
 
 el('rrspToggle').addEventListener('change', () => render(currentSalary));
 el('rrspPercent').addEventListener('input', () => render(currentSalary));
+el('rrspMatchRate').addEventListener('input', () => render(currentSalary));
 
 input.addEventListener('change', (event) => {
   const typed = Number(event.target.value);
